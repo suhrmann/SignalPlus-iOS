@@ -235,6 +235,14 @@ class AppSettingsViewController: OWSTableViewController2 {
             },
         ))
         section2.add(.disclosureItem(
+            icon: .settingsNotifications,
+            withText: SignalPlusPushSettingsViewController.title,
+            actionBlock: { [weak self] in
+                let vc = SignalPlusPushSettingsViewController()
+                self?.navigationController?.pushViewController(vc, animated: true)
+            },
+        ))
+        section2.add(.disclosureItem(
             icon: .settingsPrivacy,
             withText: OWSLocalizedString("SETTINGS_PRIVACY_TITLE", comment: "The title for the privacy settings."),
             actionBlock: { [weak self] in

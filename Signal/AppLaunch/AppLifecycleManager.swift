@@ -90,6 +90,11 @@ final class AppLifecycleManager: NSObject, UNUserNotificationCenterDelegate {
             SiriDiagnostics.requestSiriAuthorizationIfNeeded()
         }
 
+        // Fork: keep the Signal+ push registration current (APNs token, server).
+        appReadiness.runNowOrWhenAppDidBecomeReadySync {
+            SignalPlusPushManager.shared.refreshIfNeeded()
+        }
+
         // Clear all notifications whenever we become active.
         // When opening the app from a notification,
         // AppDelegate.didReceiveLocalNotification will always
