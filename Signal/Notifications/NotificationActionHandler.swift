@@ -191,6 +191,12 @@ public class NotificationActionHandler {
 
     @MainActor
     private class func showThread(userInfo: AppNotificationUserInfo) async throws {
+        // Fork: the Signal+ push placeholder ("You may have new messages") has
+        // no chat. Opening the app is all it can do; asserting crashed debug builds.
+        guard userInfo.threadId != nil else {
+            Logger.info("Notification without a chat (Signal+ push placeholder); opening the chat list.")
+            return
+        }
         let notificationMessage = try await self.notificationMessage(forUserInfo: userInfo)
         if notificationMessage.isGroupStoryReply {
             self.showGroupStoryReplyThread(notificationMessage: notificationMessage)

@@ -242,6 +242,8 @@ class NotificationService: UNNotificationServiceExtension {
             await cronResult
             await backgroundMessageFetcher.stopAndWaitBeforeSuspending()
             try fetchResult.get()
+            // Fork: earlier pushes whose placeholder stayed are now handled.
+            await SignalPlusPlaceholderNotifications.removeDelivered()
         } catch is CancellationError {
             logger.warn("Message fetching & processing canceled.")
             return UNMutableNotificationContent()
