@@ -69,3 +69,10 @@
 "SIGNALPLUS_PUSH_STATE_ACTIVE" = "Active";
 "SIGNALPLUS_PUSH_STATE_APNS_UNREGISTERED" = "Token Expired";
 "SIGNALPLUS_PUSH_NEVER" = "Never";
+
+/* CarPlay chat list */
+"SIGNALPLUS_CARPLAY_CHATS_TITLE" = "Chats";
+"SIGNALPLUS_CARPLAY_NO_CHATS" = "No Chats";
+"SIGNALPLUS_CARPLAY_SIRI_HINT_GENERAL" = "Ask Siri to read or send Signal messages.";
+"SIGNALPLUS_CARPLAY_UNREAD_FORMAT" = "%@ unread";
+"SIGNALPLUS_CARPLAY_SIRI_HINT_FORMAT" = "Say “Hey Siri, send a Signal message to %@” or “Read my Signal messages”.";

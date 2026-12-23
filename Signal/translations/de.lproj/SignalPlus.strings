@@ -69,3 +69,10 @@
 "SIGNALPLUS_PUSH_STATE_ACTIVE" = "Aktiv";
 "SIGNALPLUS_PUSH_STATE_APNS_UNREGISTERED" = "Token abgelaufen";
 "SIGNALPLUS_PUSH_NEVER" = "Nie";
+
+/* CarPlay-Chatliste */
+"SIGNALPLUS_CARPLAY_CHATS_TITLE" = "Chats";
+"SIGNALPLUS_CARPLAY_NO_CHATS" = "Keine Chats";
+"SIGNALPLUS_CARPLAY_SIRI_HINT_GENERAL" = "Bitte Siri, Signal-Nachrichten vorzulesen oder zu senden.";
+"SIGNALPLUS_CARPLAY_UNREAD_FORMAT" = "%@ ungelesen";
+"SIGNALPLUS_CARPLAY_SIRI_HINT_FORMAT" = "Sag „Hey Siri, schick %@ eine Signal-Nachricht“ oder „Lies meine Signal-Nachrichten vor“.";

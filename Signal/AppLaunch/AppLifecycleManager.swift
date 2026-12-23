@@ -108,6 +108,12 @@ final class AppLifecycleManager: NSObject, UNUserNotificationCenterDelegate {
         AppEnvironment.shared.windowManagerRef.updateWindowFrames()
     }
 
+    /// Fork: runs `block` once the app (and its database) is ready, for the
+    /// CarPlay scene, which can connect before the app has finished launching.
+    func runWhenAppReady(_ block: @escaping @MainActor () -> Void) {
+        appReadiness.runNowOrWhenAppDidBecomeReadySync { block() }
+    }
+
     private let flushQueue = DispatchQueue(label: "org.signal.flush", qos: .utility)
 
     func willResignActive() {

@@ -137,6 +137,30 @@ public enum SiriMessagingStore {
         }
     }
 
+    public struct RecentConversation: Sendable {
+        public let conversation: Conversation
+        public let unreadCount: Int
+    }
+
+    /// The inbox's most recent chats (not archived), for the CarPlay chat list.
+    public static func recentConversations(limit: Int) -> [RecentConversation] {
+        SSKEnvironment.shared.databaseStorageRef.read { tx -> [RecentConversation] in
+            var result = [RecentConversation]()
+            for threadUniqueId in ThreadFinder().visibleInboxThreadUniqueIds(transaction: tx) {
+                guard result.count < limit else { break }
+                guard
+                    let thread = TSThread.fetchViaCache(uniqueId: threadUniqueId, transaction: tx),
+                    let conversation = makeConversation(thread: thread, tx: tx)
+                else {
+                    continue
+                }
+                let unreadCount = InteractionFinder(threadUniqueId: threadUniqueId).unreadCount(transaction: tx)
+                result.append(RecentConversation(conversation: conversation, unreadCount: Int(unreadCount)))
+            }
+            return result
+        }
+    }
+
     // MARK: - Fetching
 
     /// Pulls pending messages from the server before Siri reads them.
