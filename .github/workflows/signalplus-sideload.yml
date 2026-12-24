@@ -1,0 +1,65 @@
+# Fork addition (not part of upstream Signal-iOS).
+#
+# Builds the unsigned Signal+ IPA for sideloading on every version tag
+# (<signal-version>-plus.<yyyymmdd>) and publishes a GitHub release with:
+#   SignalPlus.ipa, icon.png, source.json (the AltStore / SideStore source)
+# The source's stable URL always points to the newest release:
+#   https://github.com/suhrmann/SignalPlus-iOS/releases/latest/download/source.json
+
+name: Signal+ sideload IPA
+
+on:
+  push:
+    tags:
+      - '*-plus.*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  ipa:
+    name: Build and release
+    runs-on: xcode-27
+    timeout-minutes: 120
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app
+      TAG: ${{ github.ref_name }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check Xcode version
+        run: Scripts/check_xcode_version.py --relaxed
+
+      - name: Build IPA
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: Scripts/SignalPlus/build-sideload-ipa.sh build/sideload
+
+      - name: Write AltStore source
+        run: |
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          git tag -l --format='%(contents)' "$TAG" > build/notes.txt
+          AltStore/make_source.py build/sideload "$TAG" build/notes.txt > build/sideload/source.json
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" \
+            --title "Signal+ $TAG" \
+            --notes-file build/notes.txt \
+            build/sideload/SignalPlus.ipa \
+            build/sideload/icon.png \
+            build/sideload/source.json
+
+      - name: Upload build logs
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: logs
+          path: ${{ runner.temp }}/signalplus-sideload/xcodebuild.log
+          if-no-files-found: ignore
