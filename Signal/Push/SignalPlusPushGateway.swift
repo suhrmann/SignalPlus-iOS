@@ -91,10 +91,28 @@ struct SignalPlusPushGateway {
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
 
-        let (data, response) = try await Self.session.data(for: request)
-        guard let http = response as? HTTPURLResponse else { throw GatewayError.invalidResponse }
+        // Failures are logged without credentials, tokens or account identifiers.
+        let start = Date()
+        func failed(_ reason: String) {
+            let seconds = String(format: "%.1f", Date().timeIntervalSince(start))
+            Logger.warn("Signal+ push: gateway \(method) failed after \(seconds) s: \(reason)")
+        }
+
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await Self.session.data(for: request)
+        } catch {
+            failed(error.localizedDescription)
+            throw error
+        }
+        guard let http = response as? HTTPURLResponse else {
+            failed("no HTTP response")
+            throw GatewayError.invalidResponse
+        }
         guard (200..<300).contains(http.statusCode) else {
             let code = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["error"] as? String
+            failed("HTTP \(http.statusCode) \(code ?? "")")
             throw GatewayError.server(status: http.statusCode, code: code ?? "http_\(http.statusCode)")
         }
         return data

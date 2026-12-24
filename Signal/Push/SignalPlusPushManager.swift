@@ -87,6 +87,7 @@ final class SignalPlusPushManager {
         let deviceId = DeviceId(validating: device.deviceId)
         if let deviceId, !deviceId.isPrimary {
             try await DependenciesBridge.shared.deviceService.unlinkDevice(deviceId: deviceId)
+            Logger.info("Signal+ push: unlinked push device \(deviceId)")
             _ = try? await DependenciesBridge.shared.deviceService.refreshDevices()
         }
         SignalPlusPushStore.pushDevice = nil
@@ -131,16 +132,38 @@ final class SignalPlusPushManager {
                 {
                     return
                 }
+                let reason = Self.refreshReason(
+                    last: SignalPlusPushStore.lastRegistration,
+                    serverURL: gateway.baseURL.absoluteString,
+                    token: token,
+                    environment: environment,
+                )
+                Logger.info("Signal+ push: refreshing the registration: \(reason)")
                 _ = try await register(
                     gateway: gateway,
                     credentials: .init(aci: try localAci(), device: device),
                     sendTestPush: false,
                 )
-                Logger.info("Signal+ push: registration refreshed")
             } catch {
                 Logger.warn("Signal+ push: refreshing the registration failed: \(error)")
             }
         }
+    }
+
+    /// Why a registration is renewed, for the push log. Never logs the token itself.
+    private static func refreshReason(
+        last: SignalPlusPushStore.LastRegistration?,
+        serverURL: String,
+        token: String,
+        environment: String,
+    ) -> String {
+        guard let last else { return "no registration yet" }
+        var reasons = [String]()
+        if last.serverURL != serverURL { reasons.append("server changed") }
+        if last.apnsToken != token { reasons.append("APNs token changed") }
+        if last.apnsEnvironment != environment { reasons.append("APNs environment changed to \(environment)") }
+        if -last.date.timeIntervalSinceNow >= refreshInterval { reasons.append("last one older than 24 h") }
+        return reasons.joined(separator: ", ")
     }
 
     // MARK: - Registration
@@ -163,6 +186,11 @@ final class SignalPlusPushManager {
             apnsToken: token,
             apnsEnvironment: environment,
             date: Date(),
+        )
+        Logger.info(
+            "Signal+ push: registered (APNs \(environment)): state \(registration.state), "
+                + "MollySocket ping \(registration.pingReceived.map { "\($0)" } ?? "-"), "
+                + "test push \(registration.testPush ?? "-")",
         )
         return registration
     }

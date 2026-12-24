@@ -86,6 +86,11 @@ class NotificationService: UNNotificationServiceExtension {
     ) {
         let logger = NSELogger()
         _ = Self.nseDidStart()
+        // Fork: a handler still set here belongs to an unfinished push on this
+        // instance; that push is never completed and iOS shows its original text.
+        if self.contentHandler.get() != nil {
+            logger.warn("Signal+: replacing the content handler of an unfinished notification.")
+        }
         self.contentHandler.set(contentHandler)
         self.fetchQueue.enqueueCancellingPrevious {
             let content = await self._didReceive(request, logger: logger)
