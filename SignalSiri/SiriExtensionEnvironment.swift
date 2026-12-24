@@ -44,7 +44,7 @@ final class SiriExtensionEnvironment {
                 do {
                     finalContinuation = try await setUpDatabase()
                 } catch {
-                    SiriEventLog.log("database setup failed: \(error)")
+                    Logger.warn("Siri: database setup failed: \(error)")
                 }
                 isSettingUpDatabase = false
                 let waiters = setupWaiters
@@ -67,7 +67,7 @@ final class SiriExtensionEnvironment {
             canInitiateRegistration: false,
         ) {
         case .corruptRegistrationState:
-            SiriEventLog.log("registration state not usable")
+            Logger.warn("Siri: registration state not usable")
             return false
         case nil:
             setAppIsReady()

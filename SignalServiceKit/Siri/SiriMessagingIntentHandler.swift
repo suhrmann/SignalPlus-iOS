@@ -41,11 +41,11 @@ public final class SiriMessagingIntentHandler: NSObject {
     /// Returns `false` if Signal is not usable for Siri (no database, not registered).
     private func prepare() async -> Bool {
         guard await prepareEnvironment() else {
-            SiriEventLog.log("environment not ready")
+            Logger.warn("Siri: environment not ready")
             return false
         }
         guard SiriMessagingStore.isRegistered() else {
-            SiriEventLog.log("not registered")
+            Logger.warn("Siri: not registered")
             return false
         }
         return true
@@ -176,10 +176,10 @@ public final class SiriMessagingIntentHandler: NSObject {
             alreadyAskedAgain: prior.alreadyAskedAgain,
         )
         state.record(decision, for: dialogKey)
-        // Counts and kinds only: the event log never contains names.
+        // Counts and kinds only: never log names.
         let quality = matches.first.map { "\($0.quality)" } ?? "-"
-        SiriEventLog.log(
-            "resolve \(what): \(matches.count) match(es) (\(quality)), declined \(prior.declined.count), "
+        Logger.info(
+            "Siri: resolve \(what): \(matches.count) match(es) (\(quality)), declined \(prior.declined.count), "
                 + "policy \(SiriPreferences.ambiguityPolicy.rawValue) → \(Self.describe(decision))",
         )
         return decision
@@ -225,7 +225,6 @@ extension SiriMessagingIntentHandler: INSendMessageIntentHandling {
     }
 
     private func recipientResolution(for intent: INSendMessageIntent) async -> [INSendMessageRecipientResolutionResult] {
-        SiriEventLog.log("resolve recipients: \(intent.recipients?.count ?? 0) given, reply context: \(intent.conversationIdentifier != nil)")
         guard await prepare() else {
             return [.unsupported(forReason: .noAccount)]
         }
@@ -261,7 +260,7 @@ extension SiriMessagingIntentHandler: INSendMessageIntentHandling {
             let customIdentifier = recipient.customIdentifier,
             let conversation = SiriMessagingStore.identifyConversation(customIdentifier: customIdentifier, handle: nil)
         {
-            SiriEventLog.log("resolve recipients: chosen chat")
+            Logger.info("Siri: resolve recipients: chosen chat")
             SiriRecipientDialogState.shared.reset()
             return [.success(with: Self.person(for: conversation))]
         }
@@ -324,7 +323,6 @@ extension SiriMessagingIntentHandler: INSendMessageIntentHandling {
     }
 
     public func handle(intent: INSendMessageIntent) async -> INSendMessageIntentResponse {
-        SiriEventLog.log("send: start")
         guard await prepare() else {
             return INSendMessageIntentResponse(code: .failureRequiringAppLaunch, userActivity: nil)
         }
@@ -332,7 +330,7 @@ extension SiriMessagingIntentHandler: INSendMessageIntentHandling {
             let content = intent.content,
             let conversation = targetConversation(for: intent)
         else {
-            SiriEventLog.log("send: no content or no target chat")
+            Logger.warn("Siri: send: no content or no target chat")
             return INSendMessageIntentResponse(code: .failure, userActivity: nil)
         }
 
@@ -351,11 +349,11 @@ extension SiriMessagingIntentHandler: INSendMessageIntentHandling {
                 }
             }
         } catch {
-            SiriEventLog.log("send: failed (\(error))")
+            Logger.warn("Siri: send failed: \(error)")
             return INSendMessageIntentResponse(code: .failure, userActivity: nil)
         }
 
-        SiriEventLog.log("send: success")
+        Logger.info("Siri: sent")
         return INSendMessageIntentResponse(code: .success, userActivity: nil)
     }
 }
@@ -365,7 +363,6 @@ extension SiriMessagingIntentHandler: INSendMessageIntentHandling {
 extension SiriMessagingIntentHandler: INSearchForMessagesIntentHandling {
 
     public func handle(intent: INSearchForMessagesIntent) async -> INSearchForMessagesIntentResponse {
-        SiriEventLog.log("read: start")
         guard await prepare() else {
             return INSearchForMessagesIntentResponse(code: .failureRequiringAppLaunch, userActivity: nil)
         }
@@ -406,7 +403,7 @@ extension SiriMessagingIntentHandler: INSearchForMessagesIntentHandling {
             messages = messages.filter { wanted.contains($0.messageUniqueId) }
         }
 
-        SiriEventLog.log("read: \(messages.count) unread message(s)")
+        Logger.info("Siri: read \(messages.count) unread message(s)")
         let response = INSearchForMessagesIntentResponse(code: .success, userActivity: nil)
         response.messages = messages.map(Self.inMessage(for:))
         return response
@@ -466,7 +463,7 @@ extension SiriMessagingIntentHandler: INSetMessageAttributeIntentHandling {
         let resolved = (try? await SiriMessagingStore.withServerConnection {
             await SiriMessagingStore.markAsRead(messageUniqueIds: identifiers)
         }) ?? 0
-        SiriEventLog.log("mark read: \(identifiers.count) id(s), \(resolved) chat(s)")
+        Logger.info("Siri: mark read: \(identifiers.count) id(s), \(resolved) chat(s)")
         return INSetMessageAttributeIntentResponse(
             code: resolved > 0 ? .success : .failureMessageNotFound,
             userActivity: nil,

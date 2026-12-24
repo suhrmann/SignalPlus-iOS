@@ -1936,7 +1936,7 @@ final class AppLifecycleManager: NSObject, UNUserNotificationCenterDelegate {
                     ?? intent.speakableGroupName?.vocabularyIdentifier
                     ?? (intent.recipients?.count == 1 ? intent.recipients?.first?.customIdentifier : nil)
             else {
-                SiriDiagnostics.log("handoff: no chat in intent, opening app only")
+                Logger.info("Siri: handoff without a chat, opening the app only")
                 return true
             }
             appReadiness.runNowOrWhenAppDidBecomeReadySync {
@@ -1953,9 +1953,9 @@ final class AppLifecycleManager: NSObject, UNUserNotificationCenterDelegate {
                     Task {
                         do {
                             try await SiriMessagingStore.sendText(content, threadUniqueId: threadUniqueId)
-                            SiriDiagnostics.log("handoff: sent in app")
+                            Logger.info("Siri: handoff sent in the app")
                         } catch {
-                            SiriDiagnostics.log("handoff: send failed (\(error))")
+                            Logger.warn("Siri: handoff send failed: \(error)")
                         }
                     }
                 }

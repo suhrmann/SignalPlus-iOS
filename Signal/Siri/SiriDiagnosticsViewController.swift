@@ -63,25 +63,6 @@ final class SiriDiagnosticsViewController: OWSTableViewController2 {
         }
         contents.add(profileSection)
 
-        let events = SiriDiagnostics.events
-        let logSection = OWSTableSection(title: "Event log (\(events.count), newest first)")
-        if events.isEmpty {
-            logSection.add(.label(withText: "No Siri events yet", accessoryType: .none))
-        } else {
-            logSection.add(.actionItem(withText: "Copy log") {
-                UIPasteboard.general.string = SiriDiagnostics.events.joined(separator: "\n")
-            })
-            for event in events {
-                logSection.add(.copyableItem(label: event, value: nil))
-            }
-            logSection.add(.actionItem(withText: "Clear log", textColor: .Signal.red) { [weak self] in
-                SiriDiagnostics.clearEvents()
-                self?.updateTableContents()
-            })
-        }
-        logSection.footerTitle = "Entries are written when Siri calls Signal+, even while the app runs in the background. No message content or names are stored."
-        contents.add(logSection)
-
         self.contents = contents
     }
 }

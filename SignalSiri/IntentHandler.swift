@@ -17,7 +17,7 @@ final class IntentHandler: INExtension {
     override func handler(for intent: INIntent) -> Any {
         // Touch the environment first: it sets the app context that logging needs.
         let processEnvironment = environment
-        SiriEventLog.log("handler requested for \(type(of: intent))")
+        Logger.info("Siri: handler requested for \(type(of: intent))")
         return SiriMessagingIntentHandler(prepare: { await processEnvironment.prepare() })
     }
 }

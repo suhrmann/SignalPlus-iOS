@@ -68,7 +68,7 @@ final class SiriCarPlaySettingsViewController: OWSTableViewController2 {
         case .notDetermined:
             section.add(.actionItem(withText: Self.localized("SIRI_ALLOW_ACCESS", "Allow Siri Access")) { [weak self] in
                 INPreferences.requestSiriAuthorization { newStatus in
-                    SiriDiagnostics.log("authorization requested from settings: \(newStatus.rawValue)")
+                    Logger.info("Siri: authorization from settings: \(newStatus.rawValue)")
                     DispatchQueue.main.async { self?.updateTableContents() }
                 }
             })
@@ -113,7 +113,7 @@ final class SiriCarPlaySettingsViewController: OWSTableViewController2 {
                 text: Self.displayName(for: policy),
                 actionBlock: { [weak self] in
                     SiriPreferences.ambiguityPolicy = policy
-                    SiriDiagnostics.log("unclear names policy set to \(policy.rawValue)")
+                    Logger.info("Siri: unclear names policy set to \(policy.rawValue)")
                     self?.updateTableContents()
                 },
                 accessoryType: policy == current ? .checkmark : .none,

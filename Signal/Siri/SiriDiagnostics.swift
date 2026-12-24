@@ -9,23 +9,9 @@ import SignalServiceKit
 
 /// Status and debug information for the Siri / CarPlay integration.
 ///
-/// Siri requests are handled by the SignalSiri extension, whose console is
-/// rarely attached; its events go to `SiriEventLog`, shared via the App Group.
+/// Siri requests are handled by the SignalSiri extension; it logs through
+/// Signal's `Logger` ("Siri: …"), which ends up in the regular debug log.
 enum SiriDiagnostics {
-
-    // MARK: - Event log
-
-    /// Logs to the console and to the event log shared with the SignalSiri extension.
-    static func log(_ message: String) {
-        SiriEventLog.log(message)
-    }
-
-    /// Newest first; includes events from the SignalSiri extension.
-    static var events: [String] { SiriEventLog.events }
-
-    static func clearEvents() {
-        SiriEventLog.clear()
-    }
 
     // MARK: - Siri authorization
 
@@ -39,9 +25,9 @@ enum SiriDiagnostics {
         guard INPreferences.siriAuthorizationStatus() == .notDetermined else {
             return
         }
-        log("requesting authorization")
+        Logger.info("Siri: requesting authorization")
         INPreferences.requestSiriAuthorization { status in
-            SiriDiagnostics.log("authorization prompt answered: \(status.rawValue)")
+            Logger.info("Siri: authorization prompt answered: \(status.rawValue)")
         }
     }
 
