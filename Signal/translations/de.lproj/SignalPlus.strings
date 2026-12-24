@@ -21,7 +21,7 @@
 "SIGNALPLUS_CARPLAY_ENTITLEMENT" = "CarPlay-Berechtigung";
 "SIGNALPLUS_CARPLAY_ENTITLEMENT_GRANTED" = "Erteilt";
 "SIGNALPLUS_CARPLAY_ENTITLEMENT_NOT_GRANTED" = "Nicht erteilt";
-"SIGNALPLUS_CARPLAY_FOOTER" = "Im Auto funktioniert Signal+ über Siri. Damit Signal+ in CarPlay erscheint, ist die CarPlay-Kommunikationsberechtigung nötig, die Apple auf Antrag vergibt.\nNeue Nachrichten werden nicht automatisch angesagt: Dieser Build erhält keine Push-Mitteilungen. Siri ruft neue Nachrichten ab, wenn du fragst.";
+"SIGNALPLUS_CARPLAY_FOOTER" = "Mit der CarPlay-Kommunikationsberechtigung, die Apple auf Antrag vergibt, zeigt Signal+ in CarPlay deine letzten Chats. Vorlesen und Senden laufen über Siri.\nMit Push-Mitteilungen (Einstellungen → Push-Server) kommen neue Nachrichten im Auto als Mitteilung an. Ohne sie ruft Siri neue Nachrichten ab, wenn du fragst.";
 "SIGNALPLUS_SIRI_UNCLEAR_NAMES_HEADER" = "Wenn ein Name zu mehreren Chats passt";
 "SIGNALPLUS_SIRI_UNCLEAR_NAMES_ASK" = "Nachfragen, welcher Chat";
 "SIGNALPLUS_SIRI_UNCLEAR_NAMES_CONFIRM_RECENT" = "Neuesten Chat vorschlagen";
