@@ -826,7 +826,10 @@ final class CallService: CallServiceStateObserver, CallServiceStateDelegate {
         let untrustedThreshold = Date(timeIntervalSinceNow: -OWSIdentityManagerImpl.Constants.defaultUntrustedInterval)
 
         guard let frontmostViewController = UIApplication.shared.frontmostViewController else {
-            owsFail("Can't start a call if there's no view controller")
+            // Signal+: Siri in CarPlay can start calls while the iPhone shows no Signal screen.
+            let result = initiateIndividualCallWithoutScreen(thread: thread)
+            Logger.info("Signal+: call without a view controller: \(result)")
+            return
         }
 
         let prepareResult: CallStarter.PrepareToStartCallResult

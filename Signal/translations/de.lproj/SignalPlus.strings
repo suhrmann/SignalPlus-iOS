@@ -81,6 +81,9 @@ Mit Push-Mitteilungen (Einstellungen → Push-Server) kommen neue Nachrichten im
 "SIGNALPLUS_CARPLAY_CALLS_TITLE" = "Anrufe";
 "SIGNALPLUS_CARPLAY_NO_CALLS" = "Keine Anrufe";
 "SIGNALPLUS_CARPLAY_MISSED_CALL" = "Verpasst";
+"SIGNALPLUS_CARPLAY_CALL_ALREADY_IN_CALL" = "Du telefonierst bereits.";
+"SIGNALPLUS_CARPLAY_CALL_NO_MICROPHONE" = "Erlaube Signal+ auf deinem iPhone den Zugriff aufs Mikrofon, um anzurufen.";
+"SIGNALPLUS_CARPLAY_CALL_SAFETY_NUMBER" = "Die Sicherheitsnummer hat sich geändert. Bestätige sie in Signal+ auf deinem iPhone, bevor du anrufst.";
 "SIGNALPLUS_CARPLAY_PINNED_TITLE" = "Angeheftet";
 "SIGNALPLUS_CARPLAY_NO_PINNED" = "Keine angehefteten Chats";
 "SIGNALPLUS_CARPLAY_NO_PINNED_HINT" = "Hefte Chats in Signal+ auf deinem iPhone an.";

@@ -131,7 +131,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         ])
 
         let calls = CarPlayStore.recentCalls(limit: Self.maxCalls, avatarDiameter: avatarDiameter)
-        callsTemplate.updateSections([CPListSection(items: calls.map(Self.callListItem(for:)))])
+        callsTemplate.updateSections([CPListSection(items: calls.map(callListItem(for:)))])
 
         let pinned = CarPlayStore.pinnedChats(avatarDiameter: avatarDiameter)
         pinnedTemplate.updateSections([CPListSection(items: pinned.map(Self.messageListItem(for:)))])
@@ -192,10 +192,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         )
     }
 
-    private static func callListItem(for call: CarPlayStore.RecentCall) -> CPListItem {
+    private func callListItem(for call: CarPlayStore.RecentCall) -> CPListItem {
         var detail = DateUtil.formatDateShort(call.date)
         if call.isMissed {
-            detail = localized("CARPLAY_MISSED_CALL", "Missed") + " · " + detail
+            detail = Self.localized("CARPLAY_MISSED_CALL", "Missed") + " · " + detail
         }
         let item = CPListItem(
             text: call.displayName,
@@ -205,8 +205,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             accessoryType: .none,
         )
         let thread = call.thread
-        item.handler = { _, completion in
-            startCall(to: thread)
+        item.handler = { [weak self] _, completion in
+            self?.startCall(to: thread)
             completion()
         }
         return item
@@ -222,15 +222,37 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     // MARK: - Calls
 
-    /// Starts an audio call; CallKit shows it on the car's screen.
-    private static func startCall(to thread: TSContactThread) {
+    /// Starts an audio call; CallKit shows it on the car's screen. Anything
+    /// that would need the iPhone (permissions, safety numbers) is explained
+    /// on the car's screen instead.
+    private func startCall(to thread: TSContactThread) {
         guard let callService = AppEnvironment.shared.callService else { return }
-        guard callService.callServiceState.currentCall == nil else {
-            Logger.warn("CarPlay: not calling back; already on a call")
+        let result = callService.initiateIndividualCallWithoutScreen(thread: thread)
+        Logger.info("CarPlay: call back: \(result)")
+        let message: String
+        switch result {
+        case .started, .notRegistered:
             return
+        case .alreadyInCall:
+            message = Self.localized("CARPLAY_CALL_ALREADY_IN_CALL", "You're already on a call.")
+        case .noMicrophonePermission:
+            message = Self.localized("CARPLAY_CALL_NO_MICROPHONE", "Allow Signal+ to use the microphone on your iPhone to make calls.")
+        case .safetyNumberChanged:
+            message = Self.localized("CARPLAY_CALL_SAFETY_NUMBER", "The safety number has changed. Confirm it in Signal+ on your iPhone before calling.")
         }
-        Logger.info("CarPlay: calling back")
-        callService.initiateCall(to: .individual(thread), isVideo: false)
+        showAlert(message)
+    }
+
+    private func showAlert(_ message: String) {
+        guard let interfaceController, interfaceController.presentedTemplate == nil else { return }
+        let ok = CPAlertAction(title: CommonStrings.okButton, style: .default) { [weak interfaceController] _ in
+            interfaceController?.dismissTemplate(animated: true, completion: nil)
+        }
+        interfaceController.presentTemplate(
+            CPAlertTemplate(titleVariants: [message], actions: [ok]),
+            animated: true,
+            completion: nil,
+        )
     }
 
     // MARK: - Helpers

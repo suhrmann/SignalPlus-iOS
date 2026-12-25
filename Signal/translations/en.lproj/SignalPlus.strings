@@ -81,6 +81,9 @@ With push notifications (Settings → Push Server), new messages arrive in the c
 "SIGNALPLUS_CARPLAY_CALLS_TITLE" = "Calls";
 "SIGNALPLUS_CARPLAY_NO_CALLS" = "No Calls";
 "SIGNALPLUS_CARPLAY_MISSED_CALL" = "Missed";
+"SIGNALPLUS_CARPLAY_CALL_ALREADY_IN_CALL" = "You're already on a call.";
+"SIGNALPLUS_CARPLAY_CALL_NO_MICROPHONE" = "Allow Signal+ to use the microphone on your iPhone to make calls.";
+"SIGNALPLUS_CARPLAY_CALL_SAFETY_NUMBER" = "The safety number has changed. Confirm it in Signal+ on your iPhone before calling.";
 "SIGNALPLUS_CARPLAY_PINNED_TITLE" = "Pinned";
 "SIGNALPLUS_CARPLAY_NO_PINNED" = "No Pinned Chats";
 "SIGNALPLUS_CARPLAY_NO_PINNED_HINT" = "Pin chats in Signal+ on your iPhone.";
