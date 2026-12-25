@@ -21,7 +21,8 @@
 "SIGNALPLUS_CARPLAY_ENTITLEMENT" = "CarPlay-Berechtigung";
 "SIGNALPLUS_CARPLAY_ENTITLEMENT_GRANTED" = "Erteilt";
 "SIGNALPLUS_CARPLAY_ENTITLEMENT_NOT_GRANTED" = "Nicht erteilt";
-"SIGNALPLUS_CARPLAY_FOOTER" = "Mit der CarPlay-Kommunikationsberechtigung, die Apple auf Antrag vergibt, zeigt Signal+ in CarPlay deine letzten Chats. Vorlesen und Senden laufen über Siri.\nMit Push-Mitteilungen (Einstellungen → Push-Server) kommen neue Nachrichten im Auto als Mitteilung an. Ohne sie ruft Siri neue Nachrichten ab, wenn du fragst.";
+"SIGNALPLUS_CARPLAY_FOOTER" = "Mit der CarPlay-Kommunikationsberechtigung, die Apple auf Antrag vergibt, zeigt Signal+ in CarPlay deine Chats, letzten Anrufe und angehefteten Chats. Wählst du einen Chat, liest Siri ihn vor und du kannst antworten; wählst du einen Anruf, rufst du zurück.
+Mit Push-Mitteilungen (Einstellungen → Push-Server) kommen neue Nachrichten im Auto als Mitteilung an. Ohne sie ruft Siri neue Nachrichten ab, wenn du fragst.";
 "SIGNALPLUS_SIRI_UNCLEAR_NAMES_HEADER" = "Wenn ein Name zu mehreren Chats passt";
 "SIGNALPLUS_SIRI_UNCLEAR_NAMES_ASK" = "Nachfragen, welcher Chat";
 "SIGNALPLUS_SIRI_UNCLEAR_NAMES_CONFIRM_RECENT" = "Neuesten Chat vorschlagen";
@@ -75,4 +76,11 @@
 "SIGNALPLUS_CARPLAY_NO_CHATS" = "Keine Chats";
 "SIGNALPLUS_CARPLAY_SIRI_HINT_GENERAL" = "Bitte Siri, Signal-Nachrichten vorzulesen oder zu senden.";
 "SIGNALPLUS_CARPLAY_UNREAD_FORMAT" = "%@ ungelesen";
-"SIGNALPLUS_CARPLAY_SIRI_HINT_FORMAT" = "Sag „Hey Siri, schick %@ eine Signal-Nachricht“ oder „Lies meine Signal-Nachrichten vor“.";
+"SIGNALPLUS_CARPLAY_NEW_MESSAGE" = "Neue Nachricht";
+"SIGNALPLUS_CARPLAY_UNREAD_MESSAGES" = "Ungelesene Nachrichten";
+"SIGNALPLUS_CARPLAY_CALLS_TITLE" = "Anrufe";
+"SIGNALPLUS_CARPLAY_NO_CALLS" = "Keine Anrufe";
+"SIGNALPLUS_CARPLAY_MISSED_CALL" = "Verpasst";
+"SIGNALPLUS_CARPLAY_PINNED_TITLE" = "Angeheftet";
+"SIGNALPLUS_CARPLAY_NO_PINNED" = "Keine angehefteten Chats";
+"SIGNALPLUS_CARPLAY_NO_PINNED_HINT" = "Hefte Chats in Signal+ auf deinem iPhone an.";

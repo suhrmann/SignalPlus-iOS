@@ -28,6 +28,12 @@ public final class SiriMessagingIntentHandler: NSObject {
     /// that do not map to a normal chat (see ThreadUtil / NotificationPresenterImpl).
     private static let unsupportedConversationSuffixes = ["_groupStory", "_failedStorySend"]
 
+    /// Conversation identifiers of the CarPlay rows that are not chats
+    /// (Signal+ CarPlay chat list): read all unread messages, write a new message.
+    public static let carPlayAllUnreadIdentifier = "signalplus.carplay.unread"
+    public static let carPlayNewMessageIdentifier = "signalplus.carplay.new-message"
+    private static let carPlayIdentifiers = [carPlayAllUnreadIdentifier, carPlayNewMessageIdentifier]
+
     private let prepareEnvironment: () async -> Bool
 
     /// - Parameter prepare: Brings up database and app environment. Returns
@@ -39,7 +45,7 @@ public final class SiriMessagingIntentHandler: NSObject {
     // MARK: - Helpers
 
     /// Returns `false` if Signal is not usable for Siri (no database, not registered).
-    private func prepare() async -> Bool {
+    func prepare() async -> Bool {
         guard await prepareEnvironment() else {
             Logger.warn("Siri: environment not ready")
             return false
@@ -52,7 +58,14 @@ public final class SiriMessagingIntentHandler: NSObject {
     }
 
     private static func isSupportedConversationIdentifier(_ identifier: String) -> Bool {
-        !unsupportedConversationSuffixes.contains { identifier.hasSuffix($0) }
+        !carPlayIdentifiers.contains(identifier) && !unsupportedConversationSuffixes.contains { identifier.hasSuffix($0) }
+    }
+
+    /// The chat a send intent replies to. The CarPlay rows that are not chats
+    /// start a new message, so Siri asks for the recipient as usual.
+    private static func replyConversationIdentifier(for intent: INSendMessageIntent) -> String? {
+        guard let identifier = intent.conversationIdentifier, !carPlayIdentifiers.contains(identifier) else { return nil }
+        return identifier
     }
 
     private static func person(for conversation: SiriMessagingStore.Conversation) -> INPerson {
@@ -77,7 +90,7 @@ public final class SiriMessagingIntentHandler: NSObject {
     /// Resolves the chat an `INSendMessageIntent` targets, after Siri finished
     /// resolution. Priority: reply context → group → single recipient.
     private func targetConversation(for intent: INSendMessageIntent) -> SiriMessagingStore.Conversation? {
-        if let conversationIdentifier = intent.conversationIdentifier {
+        if let conversationIdentifier = Self.replyConversationIdentifier(for: intent) {
             guard Self.isSupportedConversationIdentifier(conversationIdentifier) else { return nil }
             return SiriMessagingStore.conversation(threadUniqueId: conversationIdentifier)
         }
@@ -133,7 +146,7 @@ public final class SiriMessagingIntentHandler: NSObject {
     ///
     /// Identifiers (our own, Signal service ids, phone numbers from Contacts)
     /// win over names. Siri's candidate contacts count as identified too.
-    private static func matches(for person: INPerson) -> [SiriMessagingStore.ConversationMatch] {
+    static func matches(for person: INPerson) -> [SiriMessagingStore.ConversationMatch] {
         let people = people(for: person)
         var identified = [SiriMessagingStore.ConversationMatch]()
         for candidate in people {
@@ -230,7 +243,7 @@ extension SiriMessagingIntentHandler: INSendMessageIntentHandling {
         }
 
         // Reply to a message Siri just read out: the chat is already known.
-        if let conversationIdentifier = intent.conversationIdentifier {
+        if let conversationIdentifier = Self.replyConversationIdentifier(for: intent) {
             guard
                 Self.isSupportedConversationIdentifier(conversationIdentifier),
                 SiriMessagingStore.conversation(threadUniqueId: conversationIdentifier) != nil
@@ -287,7 +300,7 @@ extension SiriMessagingIntentHandler: INSendMessageIntentHandling {
             return .notRequired()
         }
         // Reply context or a group we resolved before.
-        if intent.conversationIdentifier != nil {
+        if Self.replyConversationIdentifier(for: intent) != nil {
             return .success(with: groupName)
         }
         if let groupId = groupName.vocabularyIdentifier, SiriMessagingStore.conversation(threadUniqueId: groupId) != nil {
@@ -371,7 +384,10 @@ extension SiriMessagingIntentHandler: INSearchForMessagesIntentHandling {
 
         // Only unread messages are supported; that is what Siri and CarPlay ask for.
         var threadUniqueIds: [String]?
-        if let conversationIdentifiers = intent.conversationIdentifiers, !conversationIdentifiers.isEmpty {
+        if let conversationIdentifiers = intent.conversationIdentifiers, conversationIdentifiers.contains(Self.carPlayAllUnreadIdentifier) {
+            // CarPlay's "Unread Messages" row: every chat.
+            threadUniqueIds = nil
+        } else if let conversationIdentifiers = intent.conversationIdentifiers, !conversationIdentifiers.isEmpty {
             threadUniqueIds = conversationIdentifiers.filter(Self.isSupportedConversationIdentifier)
         } else if let senders = intent.senders, !senders.isEmpty {
             var ids = [String]()

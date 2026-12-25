@@ -169,7 +169,8 @@ final class SiriCarPlaySettingsViewController: OWSTableViewController2 {
         section.footerTitle = Self.localized(
             "CARPLAY_FOOTER",
             "With the CarPlay Communication entitlement, which Apple grants on request, Signal+ shows your "
-                + "recent chats in CarPlay. Reading and sending go through Siri.\n"
+                + "chats, recent calls and pinned chats in CarPlay. Selecting a chat lets Siri read it and "
+                + "reply; selecting a call calls back.\n"
                 + "With push notifications (Settings → Push Server), new messages arrive in the car as "
                 + "notifications. Without them, Siri fetches new messages when you ask.",
         )

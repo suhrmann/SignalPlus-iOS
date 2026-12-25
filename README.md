@@ -4,9 +4,14 @@ Signal+ is an unofficial fork of [Signal iOS](https://github.com/signalapp/Signa
 
 ## Siri & CarPlay
 
-- **Siri messaging** through a SiriKit Intents extension (`SignalSiri`): read new messages aloud, dictate replies and new messages to existing chats and groups, mark messages as read. For example: “Read my new messages in Signal Plus”, “Send a message to Alex with Signal Plus”.
-- **CarPlay** shows your recent chats with their unread counts; reading and sending go through Siri. Listing Signal+ in CarPlay requires the `com.apple.developer.carplay-communication` entitlement, which Apple grants on request.
-- **Settings → Siri & CarPlay** shows Siri access, example commands and the CarPlay entitlement status (English, German). Debug builds add diagnostics and a Siri event log under Settings → Internal.
+- **Siri messaging** through a SiriKit Intents extension (`SignalSiri`): read new messages aloud, dictate replies and new messages to existing chats and groups, mark messages as read, and start calls. For example: “Read my new messages in Signal Plus”, “Send a message to Alex with Signal Plus”, “Call Alex with Signal Plus”.
+- **CarPlay** has three tabs with round profile pictures:
+  - **Chats**: “New Message” and “Unread Messages”, then your chats (pinned first) with unread count, date and mute state. Selecting a row hands over to Siri, which reads the chat aloud and offers to reply.
+  - **Calls**: Siri's “call someone” row, then recent one-to-one calls; selecting one calls back.
+  - **Pinned**: the chats pinned in the app.
+
+  New messages appear in CarPlay as notifications, which Siri can announce. Listing Signal+ in CarPlay requires the `com.apple.developer.carplay-communication` entitlement, which Apple grants on request.
+- **Settings → Siri & CarPlay** shows Siri access, example commands and the CarPlay entitlement status (English, German). Debug builds add diagnostics under Settings → Internal; Siri and CarPlay log to the debug log.
 - Siri respects the notification content setting (name and/or message hidden).
 
 ## Push notifications
