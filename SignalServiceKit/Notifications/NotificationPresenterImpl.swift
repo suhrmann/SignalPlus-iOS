@@ -323,8 +323,21 @@ public enum AppNotificationCategory: String, CaseIterable {
             identifier: rawValue,
             actions: actions.map { $0.notificationAction },
             intentIdentifiers: [],
-            options: [],
+            options: allowsCarPlay ? [.allowInCarPlay] : [],
         )
+    }
+
+    /// Signal+: incoming messages appear in CarPlay, where Siri can announce them.
+    private var allowsCarPlay: Bool {
+        switch self {
+        case .incomingMessageWithActions_CanReply,
+             .incomingMessageWithActions_CannotReply,
+             .incomingMessageWithoutActions,
+             .incomingMessageFromNoLongerVerifiedIdentity:
+            return true
+        default:
+            return false
+        }
     }
 }
 
