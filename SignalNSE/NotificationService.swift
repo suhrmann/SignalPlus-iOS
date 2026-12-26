@@ -33,6 +33,8 @@ private let globalEnvironment = NSEEnvironment()
 class NotificationService: UNNotificationServiceExtension {
     private typealias ContentHandler = (UNNotificationContent) -> Void
     private let contentHandler = AtomicOptional<ContentHandler>(nil, lock: .init())
+    // Fork: the push being handled, to deliver Signal+ placeholders quietly.
+    private let signalPlusRequest = AtomicOptional<UNNotificationRequest>(nil, lock: .init())
     private let fetchQueue = SerialTaskQueue()
 
     // MARK: -
@@ -77,6 +79,16 @@ class NotificationService: UNNotificationServiceExtension {
 
         Self.nseDidComplete()
 
+        // Fork: iOS shows a Signal+ wake-up's own text when it gets "nothing"
+        // (that needs Apple's filtering entitlement); deliver it quietly instead.
+        if
+            let request = signalPlusRequest.swap(nil),
+            let quiet = SignalPlusPlaceholderNotifications.quietReplacement(for: content, request: request)
+        {
+            contentHandler(quiet)
+            return
+        }
+
         contentHandler(content)
     }
 
@@ -92,6 +104,7 @@ class NotificationService: UNNotificationServiceExtension {
             logger.warn("Signal+: replacing the content handler of an unfinished notification.")
         }
         self.contentHandler.set(contentHandler)
+        self.signalPlusRequest.set(request)
         self.fetchQueue.enqueueCancellingPrevious {
             let content = await self._didReceive(request, logger: logger)
             self.completeSilently(content: content, logger: logger)
