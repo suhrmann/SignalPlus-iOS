@@ -190,14 +190,31 @@ class NSECallMessageHandler: CallMessageHandler {
             suspension.invalidate()
         }
 
+        // Signal+: who is calling, for the fallback when iOS refuses the handoff below.
+        let caller = Self.signalPlusCaller(aci: callerAci, tx: tx)
+
         NSELogger.uncorrelated.info("Notifying primary app of incoming call with push payload: \(payload)")
         CXProvider.reportNewIncomingVoIPPushPayload(payload.payloadDict) { error in
             if let error {
-                owsFailDebug("Failed to notify main app of call message: \(error)")
+                // Signal+: expected without Apple's notification filtering entitlement; ring
+                // through the Signal+ push gateway instead (logged, no Debug crash).
+                NSELogger.uncorrelated.warn("Failed to notify main app of call message: \(error)")
+                Task { await SignalPlusCallWake.ring(payload: payload.payloadDict, caller: caller) }
             } else {
                 NSELogger.uncorrelated.info("Successfully notified main app of call message.")
             }
         }
+    }
+
+    /// Signal+: the caller as the incoming call notification may show them.
+    private static func signalPlusCaller(aci: Aci, tx: DBReadTransaction) -> SignalPlusCallWake.Caller {
+        let address = SignalServiceAddress(aci)
+        let thread = ContactThreadFinder().contactThread(for: address, tx: tx)
+        let showsNames = DependenciesBridge.shared.notificationPreferencesManager.previewType(tx: tx) != .noNameNoPreview
+        let name = showsNames
+            ? SSKEnvironment.shared.contactManagerRef.displayName(for: address, tx: tx).resolvedValue()
+            : nil
+        return SignalPlusCallWake.Caller(aci: aci, threadUniqueId: thread?.uniqueId, displayName: name)
     }
 
     func receivedGroupCallUpdateMessage(

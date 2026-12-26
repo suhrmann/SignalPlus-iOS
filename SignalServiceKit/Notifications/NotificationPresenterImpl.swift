@@ -327,13 +327,15 @@ public enum AppNotificationCategory: String, CaseIterable {
         )
     }
 
-    /// Signal+: incoming messages appear in CarPlay, where Siri can announce them.
+    /// Signal+: incoming messages and missed calls appear in CarPlay, where Siri can announce them.
     private var allowsCarPlay: Bool {
         switch self {
         case .incomingMessageWithActions_CanReply,
              .incomingMessageWithActions_CannotReply,
              .incomingMessageWithoutActions,
-             .incomingMessageFromNoLongerVerifiedIdentity:
+             .incomingMessageFromNoLongerVerifiedIdentity,
+             .missedCallWithActions,
+             .missedCallWithoutActions:
             return true
         default:
             return false

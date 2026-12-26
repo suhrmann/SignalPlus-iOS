@@ -87,3 +87,4 @@ Mit Push-Mitteilungen (Einstellungen → Push-Server) kommen neue Nachrichten im
 "SIGNALPLUS_CARPLAY_PINNED_TITLE" = "Angeheftet";
 "SIGNALPLUS_CARPLAY_NO_PINNED" = "Keine angehefteten Chats";
 "SIGNALPLUS_CARPLAY_NO_PINNED_HINT" = "Hefte Chats in Signal+ auf deinem iPhone an.";
+"SIGNALPLUS_INCOMING_CALL_BODY" = "Eingehender Anruf. Signal+ konnte nicht klingeln; tippe, um zurückzurufen.";

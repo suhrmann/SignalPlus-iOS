@@ -87,3 +87,4 @@ With push notifications (Settings → Push Server), new messages arrive in the c
 "SIGNALPLUS_CARPLAY_PINNED_TITLE" = "Pinned";
 "SIGNALPLUS_CARPLAY_NO_PINNED" = "No Pinned Chats";
 "SIGNALPLUS_CARPLAY_NO_PINNED_HINT" = "Pin chats in Signal+ on your iPhone.";
+"SIGNALPLUS_INCOMING_CALL_BODY" = "Incoming call. Signal+ couldn't ring; tap to call back.";
