@@ -174,12 +174,16 @@ public class PushRegistrationManager: NSObject, PKPushRegistryDelegate {
 
     public func pushRegistry(_ registry: PKPushRegistry, didUpdate credentials: PKPushCredentials, for type: PKPushType) {
         // voip tokens are no longer supported
+        // Signal+: the Signal+ push gateway wakes the app for incoming calls with a VoIP push.
+        let token = credentials.token.toHex()
+        Task { @MainActor in SignalPlusPushManager.shared.didUpdateVoipToken(token) }
     }
 
     public func pushRegistry(_ registry: PKPushRegistry, didInvalidatePushTokenFor type: PKPushType) {
         // It's not clear when this would happen. We've never previously handled it, but we should at
         // least start learning if it happens.
-        owsFailDebug("Invalid state")
+        // Signal+: the gateway's VoIP token is no longer valid (logged, no Debug crash).
+        Task { @MainActor in SignalPlusPushManager.shared.didUpdateVoipToken(nil) }
     }
 
     // MARK: helpers

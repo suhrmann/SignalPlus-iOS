@@ -123,11 +123,13 @@ final class SignalPlusPushManager {
                 guard let device = SignalPlusPushStore.pushDevice else { return }
                 let token = try await apnsToken()
                 let environment = Self.apnsEnvironment
+                let voipToken = SignalPlusPushStore.voipToken
                 if
                     let last = SignalPlusPushStore.lastRegistration,
                     last.serverURL == gateway.baseURL.absoluteString,
                     last.apnsToken == token,
                     last.apnsEnvironment == environment,
+                    last.callWakeSupported != true || last.apnsVoipToken == voipToken,
                     -last.date.timeIntervalSinceNow < Self.refreshInterval
                 {
                     return
@@ -137,6 +139,7 @@ final class SignalPlusPushManager {
                     serverURL: gateway.baseURL.absoluteString,
                     token: token,
                     environment: environment,
+                    voipToken: voipToken,
                 )
                 Logger.info("Signal+ push: refreshing the registration: \(reason)")
                 _ = try await register(
@@ -156,11 +159,13 @@ final class SignalPlusPushManager {
         serverURL: String,
         token: String,
         environment: String,
+        voipToken: String?,
     ) -> String {
         guard let last else { return "no registration yet" }
         var reasons = [String]()
         if last.serverURL != serverURL { reasons.append("server changed") }
         if last.apnsToken != token { reasons.append("APNs token changed") }
+        if last.callWakeSupported == true, last.apnsVoipToken != voipToken { reasons.append("VoIP token changed") }
         if last.apnsEnvironment != environment { reasons.append("APNs environment changed to \(environment)") }
         if -last.date.timeIntervalSinceNow >= refreshInterval { reasons.append("last one older than 24 h") }
         return reasons.joined(separator: ", ")
@@ -175,24 +180,48 @@ final class SignalPlusPushManager {
     ) async throws -> SignalPlusPushGateway.Registration {
         let token = try await apnsToken()
         let environment = Self.apnsEnvironment
+        let callWakeSupported = await Self.supportsCallWake(gateway)
+        let voipToken = callWakeSupported ? SignalPlusPushStore.voipToken : nil
         let registration = try await gateway.register(
             credentials: credentials,
             apnsToken: token,
             apnsEnvironment: environment,
+            apnsVoipToken: voipToken,
             sendTestPush: sendTestPush,
         )
         SignalPlusPushStore.lastRegistration = .init(
             serverURL: gateway.baseURL.absoluteString,
             apnsToken: token,
             apnsEnvironment: environment,
+            apnsVoipToken: voipToken,
+            callWakeSupported: callWakeSupported,
             date: Date(),
         )
         Logger.info(
             "Signal+ push: registered (APNs \(environment)): state \(registration.state), "
                 + "MollySocket ping \(registration.pingReceived.map { "\($0)" } ?? "-"), "
-                + "test push \(registration.testPush ?? "-")",
+                + "test push \(registration.testPush ?? "-"), "
+                + "calls \(callWakeSupported ? (voipToken == nil ? "no VoIP token" : "on") : "not supported by the server")",
         )
         return registration
+    }
+
+    /// Whether the gateway can wake the app for calls. Older gateways have no
+    /// feature list; a failed lookup counts as "no", the next refresh asks again.
+    private static func supportsCallWake(_ gateway: SignalPlusPushGateway) async -> Bool {
+        do {
+            return try await gateway.features().contains(SignalPlusPushGateway.callWakeFeature)
+        } catch {
+            return false
+        }
+    }
+
+    /// PushKit reported a new VoIP token.
+    func didUpdateVoipToken(_ token: String?) {
+        guard SignalPlusPushStore.voipToken != token else { return }
+        SignalPlusPushStore.voipToken = token
+        Logger.info("Signal+ push: VoIP token \(token == nil ? "removed" : "updated")")
+        refreshIfNeeded()
     }
 
     private func makeGateway() throws -> SignalPlusPushGateway {
